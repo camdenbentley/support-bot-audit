@@ -1,0 +1,7 @@
+Refund ID,Order,Type,Created at,Amount,Currency,Status,Reason
+R-001,#1001,refund,2026-12-04 14:10:00 -0600,68.00,USD,success,Package never arrived
+R-002,#1002,refund,2026-12-06 11:30:00 -0600,20.00,USD,success,Damaged stitching
+R-003,#1006,refund,2026-12-03 08:05:00 -0600,39.00,USD,success,Refund issued before closing ticket
+R-004,#1008,refund,2026-12-27 16:00:00 -0600,74.00,USD,success,Refund outside the default window
+D-001,#1011,chargeback,2026-12-09 12:00:00 -0600,110.00,USD,open,Product not received
+R-005,#1007,refund,2026-12-07 12:00:00 -0600,95.00,USD,failed,Gateway rejected refund

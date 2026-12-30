@@ -1,0 +1,15 @@
+Name,Email,Financial Status,Paid at,Currency,Total,Created at,Lineitem quantity,Lineitem name,Cancelled at,Refunded Amount
+#1001,maya@example.com,refunded,2026-12-01 10:22:33 -0600,USD,68.00,2026-12-01 10:20:00 -0600,1,Linen Cap - Black,,68.00
+#1001,,,,,,,1,Canvas Tote,,
+#1002,liam@example.com,partially_refunded,2026-12-01 10:22:33 -0600,USD,84.00,2026-12-01 10:20:00 -0600,1,Merino Scarf,,20.00
+#1003,sofia@example.com,voided,2026-12-01 10:22:33 -0600,USD,45.00,2026-12-01 10:20:00 -0600,1,Cotton Beanie,2026-12-05 09:15:00 -0600,0.00
+#1004,noah@example.com,paid,2026-12-01 10:22:33 -0600,USD,120.00,2026-12-01 10:20:00 -0600,1,Wool Jacket,,0.00
+#1005,emma@example.com,paid,2026-12-01 10:22:33 -0600,USD,52.00,2026-12-01 10:20:00 -0600,1,Linen Cap - Natural,,0.00
+#1006,oliver@example.com,refunded,2026-12-01 10:22:33 -0600,USD,39.00,2026-12-01 10:20:00 -0600,1,Leather Cardholder,,39.00
+#1007,ava@example.com,paid,2026-12-01 10:22:33 -0600,USD,95.00,2026-12-01 10:20:00 -0600,1,Silk Bandana,,0.00
+#1008,ethan@example.com,refunded,2026-12-01 10:22:33 -0600,USD,74.00,2026-12-01 10:20:00 -0600,1,Canvas Backpack,,74.00
+#1009,chloe@example.com,refunded,2026-12-01 10:22:33 -0600,USD,31.00,2026-12-01 10:20:00 -0600,1,Ceramic Mug,,31.00
+#1010,lucas@example.com,paid,2026-12-01 10:22:33 -0600,USD,56.00,2026-12-01 10:20:00 -0600,1,Waxed Cap,,0.00
+#1011,grace@example.com,paid,2026-12-01 10:22:33 -0600,USD,110.00,2026-12-01 10:20:00 -0600,1,Travel Duffel,,0.00
+#1012,henry@example.com,paid,2026-12-01 10:22:33 -0600,USD,42.00,2026-12-01 10:20:00 -0600,1,Cotton Socks,,0.00
+#1013,zoe@example.com,partially_refunded,2026-12-01 10:22:33 -0600,USD,63.00,2026-12-01 10:20:00 -0600,1,Bucket Hat,,15.00

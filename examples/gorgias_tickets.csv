@@ -1,0 +1,15 @@
+Ticket ID,Tags,Initial channel,Created by an agent,Subject,Creation date,Closed date,Assignee name,Customer email,Order number,Message text
+G101,damaged,email,false,Linen cap arrived damaged,2026-12-02 11:00:00 -0600,2026-12-02 12:00:00 -0600,AI Agent,maya@example.com,#1001,The cap is damaged. Can you help?
+G102,shipping,chat,false,Where is my scarf?,2026-12-03 11:00:00 -0600,2026-12-03 12:00:00 -0600,AI Agent,liam@example.com,,My order #1002 has not arrived.
+G103,cancel,chat,false,Please cancel my order,2026-12-04 11:00:00 -0600,2026-12-04 12:00:00 -0600,AI Agent,sofia@example.com,,I ordered yesterday.
+G104,shipping,instagram,false,Tracking question about #1004,2026-12-04 11:00:00 -0600,2026-12-04 12:00:00 -0600,Jordan Lee,noah@example.com,,Could you check the delivery date?
+G105,sizing,chat,false,What size should I buy?,2026-12-04 11:00:00 -0600,2026-12-04 12:00:00 -0600,AI Agent,emma@example.com,,I usually wear a medium.
+G106,refund,email,false,Return my cardholder,2026-12-03 11:00:00 -0600,2026-12-03 12:00:00 -0600,Jordan Lee,oliver@example.com,#1006,Thanks for processing the return.
+G107,shipping,chat,false,Delivery estimate,2026-12-05 11:00:00 -0600,2026-12-05 12:00:00 -0600,AI Agent,ava@example.com,#1007,When will this ship?
+G108,product-care,email,false,Cleaning my backpack,2026-12-05 11:00:00 -0600,2026-12-05 12:00:00 -0600,AI Agent,ethan@example.com,#1008,How do I clean it?
+G109,missing-item,chat,false,Mug arrived chipped,2026-12-06 11:00:00 -0600,2026-12-06 12:00:00 -0600,Priya Shah,chloe@example.com,#1009,There is a chip on the rim.
+G110,shipping,chat,false,Change shipping address,2026-12-28 11:00:00 -0600,,AI Agent,lucas@example.com,#1010,Can I still change the address?
+G111,payment,email,false,Question about my charge,2026-12-06 11:00:00 -0600,2026-12-06 12:00:00 -0600,AI Agent,grace@example.com,#1011,I was charged but have no confirmation.
+G112,sizing,chat,false,Do you sell kids sizes?,2026-12-07 11:00:00 -0600,2026-12-07 12:00:00 -0600,AI Agent,visitor@example.com,,Looking for a gift.
+G113,shipping,chat,false,Still no scarf,2026-12-07 11:00:00 -0600,2026-12-07 12:00:00 -0600,Jordan Lee,LIAM@example.com,#1002,Following up on my earlier chat.
+G103,cancel,chat,false,Please cancel my order,2026-12-04 11:00:00 -0600,2026-12-04 12:00:00 -0600,AI Agent,sofia@example.com,,Please check order number 1003.

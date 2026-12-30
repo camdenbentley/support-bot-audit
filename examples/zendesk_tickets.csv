@@ -1,0 +1,5 @@
+Id,Subject,Status,Requester,Assignee name,Ticket channel,Ticket created - Timestamp,Solved - Timestamp,Ticket tags,Description,Reopens
+Z201,Help with bucket hat,solved,Zoe <zoe@example.com>,Zendesk AI agent,chat,2026-12-08T15:00:00Z,2026-12-08T15:20:00Z,sizing,My hat is too small.,0
+Z202,Sock exchange question,solved,henry@example.com,Priya Shah,web,2026-12-08T16:00:00Z,2026-12-08T17:00:00Z,returns sizing,Can I exchange order 1012?,1
+Z203,Gift wrapping,closed,buyer@example.com,Zendesk AI agent,chat,2026-12-09T16:00:00Z,2026-12-09T16:10:00Z,pre-sale,Do you offer gift wrapping?,0
+Z204,Care instructions,solved,emma@example.com,Priya Shah,email,2026-12-25T16:00:00Z,2026-12-25T16:10:00Z,product-care,Is the linen cap washable?,0
