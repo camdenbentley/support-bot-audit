@@ -13,6 +13,7 @@ from .inputs import (
     SPAM, Event, Order, OrderIndex, ReaderOptions, Ticket, combine_events,
     read_events, read_orders, read_tickets,
 )
+from .intents import IntentMatcher, validate_rules
 from .parsing import ZERO, InputError, iso, normalize_order
 
 REFUND_KINDS = {"refund", "partial_refund"}
@@ -30,6 +31,9 @@ class AuditOptions:
     email_match: str = "latest"
     repeat_scope: str = "customer"
     undated: str = "review"
+    repeat_match: str = "all"
+    unknown_intent: str = "review"
+    intent_rules: Optional[dict[str, list[str]]] = None
     mature_only: bool = False
     redact: bool = False
     since: Optional[datetime] = None
@@ -47,12 +51,20 @@ class AuditOptions:
             ("cost_basis", ("all", "resolved")),
             ("email_match", ("latest", "all")),
             ("repeat_scope", ("customer", "order")),
+            ("repeat_match", ("all", "intent")),
+            ("unknown_intent", ("review", "include", "ignore")),
             ("undated", ("review", "flag", "ignore")),
         ):
             if getattr(self, name) not in allowed:
                 raise InputError(f"invalid {name}: {getattr(self, name)}")
         if self.since and self.until and self.since > self.until:
             raise InputError("--since must not be after --until")
+        if self.intent_rules is not None:
+            validate_rules(self.intent_rules)
+            if self.repeat_match != "intent":
+                raise InputError("intent_rules requires repeat_match='intent'")
+        if self.repeat_match != "intent" and self.unknown_intent != "review":
+            raise InputError("unknown_intent requires repeat_match='intent'")
 
 
 @dataclass
@@ -149,6 +161,7 @@ def describe_delay(start: datetime, end: datetime) -> str:
 class Finding:
     event: Event
     confirmed_time: bool = True
+    uncertain_intent: bool = False
 
 
 @dataclass
@@ -160,6 +173,7 @@ class TicketResult:
     findings: list[Finding] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     window_complete: bool = True
+    ignored_repeat_contacts: int = 0
 
 
 def analyze(
@@ -196,6 +210,8 @@ def analyze(
         visible.append(t)
     visible.sort(key=lambda t: (t.created_at, t.id))
     links = {t.id: link_ticket(t, index, opts.email_match) for t in visible}
+    matcher = IntentMatcher(opts.intent_rules) if opts.repeat_match == "intent" else None
+    uncertain_repeats: set[tuple[str, str]] = set()
 
     by_order: dict[str, list[Event]] = defaultdict(list)
     by_email_event: dict[str, list[Event]] = defaultdict(list)
@@ -283,10 +299,25 @@ def analyze(
                 if other.id == t.id or other.agent_created:
                     continue
                 if start < other.created_at <= end:
+                    intent_label = ""
+                    if matcher is not None:
+                        match = matcher.compare(t, other)
+                        if match.status == "different" or (
+                            match.status == "unknown" and opts.unknown_intent == "ignore"
+                        ):
+                            r.ignored_repeat_contacts += 1
+                            continue
+                        if match.status == "match":
+                            reason = match.reason.replace(":", " ")
+                            intent_label = f" [same intent - {reason}]"
+                        else:
+                            intent_label = " [unknown intent]"
+                            if opts.unknown_intent == "review":
+                                uncertain_repeats.add((t.id, f"repeat:{other.id}"))
                     ev = Event(
                         key=f"repeat:{other.id}", kind="repeat_contact",
                         at=other.created_at, email=other.email,
-                        detail=f"New ticket {other.id} ({other.channel}, {other.handler})"
+                        detail=f"New ticket {other.id} ({other.channel}, {other.handler})" + intent_label
                         + (f": {other.subject}" if other.subject else ""),
                     )
                     related[ev.key] = ev
@@ -322,7 +353,8 @@ def analyze(
                 r.findings.append(Finding(e, False))
                 continue
             if t.closed_at and t.closed_at < e.at <= t.closed_at + window:
-                r.findings.append(Finding(e, True))
+                uncertain_intent = (t.id, e.key) in uncertain_repeats
+                r.findings.append(Finding(e, not uncertain_intent, uncertain_intent))
 
         r.findings.sort(key=lambda f: (
             f.event.at is None,
@@ -332,7 +364,8 @@ def analyze(
         ))
         confirmed = any(f.confirmed_time for f in r.findings)
         uncertain = any(not f.confirmed_time for f in r.findings)
-        if confirmed or (uncertain and opts.undated == "flag"):
+        undated_flagged = any(not f.confirmed_time and not f.uncertain_intent for f in r.findings)
+        if confirmed or (undated_flagged and opts.undated == "flag"):
             r.outcome = "false_resolution"
         elif uncertain or r.notes:
             r.outcome = "needs_review"
@@ -386,7 +419,7 @@ def analyze(
                 elif e.kind == "dispute":
                     add_money(disputes, e.currency, e.amount)
             for reason in {f.event.kind for f in r.findings
-                           if f.confirmed_time or opts.undated == "flag"}:
+                           if f.confirmed_time or (opts.undated == "flag" and not f.uncertain_intent)}:
                 reasons[reason] += 1
             for f in r.findings:
                 if not f.confirmed_time and opts.undated == "review" and f.event.kind in REFUND_KINDS:
@@ -459,6 +492,11 @@ def analyze(
         rendered.append(render_ticket(r, index, opts, attributed.get(r.ticket.id, [])))
 
     summary = summarize(results)
+    if opts.repeat_match == "intent":
+        summary["ignored_repeat_contacts"] = sum(r.ignored_repeat_contacts for r in results)
+        summary["uncertain_repeat_contacts"] = sum(
+            f.uncertain_intent for r in results for f in r.findings
+        )
     undated_count = sum(
         1 for r in results if any(not f.confirmed_time and f.event.kind in REFUND_KINDS for f in r.findings)
     )
@@ -482,6 +520,8 @@ def analyze(
             "as_of": iso(as_of),
             "email_match": opts.email_match,
             "repeat_scope": opts.repeat_scope,
+            **({"repeat_match": opts.repeat_match, "unknown_intent": opts.unknown_intent}
+               if opts.repeat_match == "intent" else {}),
             "undated": opts.undated,
             "mature_only": opts.mature_only,
             "redacted": opts.redact,
@@ -539,7 +579,7 @@ def render_ticket(
             parts.append(f"- {e.detail}")
         elif e.detail and e.kind == "repeat_contact":
             parts.append("- " + e.detail.split(": ", 1)[0])
-        if f.confirmed_time or opts.undated == "flag":
+        if f.confirmed_time or (opts.undated == "flag" and not f.uncertain_intent):
             if e.kind not in reasons:
                 reasons.append(e.kind)
         evidence.append({

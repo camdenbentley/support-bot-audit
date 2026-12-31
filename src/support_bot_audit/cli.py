@@ -15,6 +15,7 @@ from typing import Optional
 
 from . import __version__
 from .audit import AuditOptions, run_audit
+from .intents import load_rules
 from .inputs import ALIASES, ReaderOptions, parse_overrides, ticket_mappings
 from .parsing import InputError, parse_datetime, parse_money, parse_timezone
 from .render import FORMATS, clean, render
@@ -64,6 +65,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="orders linked when matching by email (default: latest)")
     p.add_argument("--repeat-scope", choices=("customer", "order"), default="customer",
                    help="define repeat contacts by customer or by shared order (default: customer)")
+    p.add_argument("--repeat-match", choices=("all", "intent"), default="all",
+                   help="count all repeat contacts or only those about the same issue (default: all)")
+    p.add_argument("--unknown-intent", choices=("review", "include", "ignore"), default="review",
+                   help="with --repeat-match intent, handle repeat contacts whose intent is unknown (default: review)")
+    p.add_argument("--intent-rules", metavar="JSON",
+                   help="JSON file adding topic rules for --repeat-match intent")
     p.add_argument("--undated", choices=("review", "flag", "ignore"), default="review",
                    help="handling for events without timestamps (default: review)")
     p.add_argument("--as-of", metavar="DATE",
@@ -155,6 +162,11 @@ def run(args: argparse.Namespace) -> int:
         raise InputError("--cost-currency must be a three-letter currency code")
 
     tz = parse_timezone(args.timezone)
+    if args.repeat_match != "intent" and (
+        args.intent_rules is not None or args.unknown_intent != "review"
+    ):
+        raise InputError("--intent-rules and --unknown-intent require --repeat-match intent")
+    intent_rules = load_rules(args.intent_rules) if args.intent_rules is not None else None
 
     def date(value: Optional[str], name: str, end: bool = False):
         if value is None:
@@ -173,6 +185,9 @@ def run(args: argparse.Namespace) -> int:
         cost_basis=args.cost_basis,
         email_match=args.email_match,
         repeat_scope=args.repeat_scope,
+        repeat_match=args.repeat_match,
+        unknown_intent=args.unknown_intent,
+        intent_rules=intent_rules,
         undated=args.undated,
         mature_only=args.mature_only,
         redact=args.redact,
@@ -184,6 +199,8 @@ def run(args: argparse.Namespace) -> int:
     output = Path(args.output) if args.output else None
     if output:
         inputs = args.tickets + args.orders + args.refunds + args.returns
+        if args.intent_rules is not None:
+            inputs = inputs + [args.intent_rules]
         if any(same_file(output, Path(p)) for p in inputs):
             raise InputError("output file must not overwrite an input file")
         if output.exists() and not args.force:

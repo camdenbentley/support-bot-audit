@@ -77,6 +77,9 @@ def summary_lines(report: dict[str, Any]) -> list[tuple[str, str]]:
         lines.append(("Undated refunds for review", money(s["undated_refunds_for_review"])))
     if s["incomplete_windows"]:
         lines.append(("Windows still open", str(s["incomplete_windows"])))
+    if "ignored_repeat_contacts" in s:
+        lines.append(("Ignored repeat contacts", str(s["ignored_repeat_contacts"])))
+        lines.append(("Unknown-intent contacts", str(s["uncertain_repeat_contacts"])))
     c = s.get("cost")
     if c:
         cur = c["currency"]

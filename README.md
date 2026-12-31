@@ -241,6 +241,29 @@ A repeat contact is a new ticket from the same customer or a ticket referencing 
 
 Events without timestamps are listed under **Tickets needing review** by default. Use `--undated flag` to count them as false resolutions or `--undated ignore` to leave them out.
 
+Use `--repeat-match intent` to count a later ticket only when it appears to concern the same issue:
+
+```bash
+support-bot-audit --tickets examples/gorgias_tickets.csv --orders examples/shopify_orders.csv --as-of 2026-12-30 --repeat-match intent --summary
+```
+
+This mode works together with `--repeat-scope`. When both tickets have explicit intents, those intents determine the match. Otherwise the tool compares shared tags, built-in English topics recognized in tags, subjects, and transcripts, and similar subjects. Generic tags such as `vip`, `urgent`, and `ai-resolved` are ignored. Topics include shipping, cancellation, returns and refunds, damaged or missing items, sizing, payment, product care, address changes, accounts, discounts, and subscriptions.
+
+If the tool cannot determine whether two contacts concern the same issue, the default `--unknown-intent review` marks the earlier resolution for review. Use `--unknown-intent include` to count that contact as a failed resolution or `ignore` to disregard it. The summary reports how many repeat contacts were ignored and how many need review. Refunds, cancellations, and other order events are unaffected.
+
+Add your own topics or phrases with a JSON file. Custom phrases are added to the built-in rules:
+
+```bash
+support-bot-audit -t examples/gorgias_tickets.csv -o examples/shopify_orders.csv --repeat-match intent --intent-rules examples/intent-rules.json
+```
+
+```json
+{
+  "loyalty": ["loyalty rewards", "reward points", "points balance"],
+  "engraving": ["engraving", "engraved", "personalization"]
+}
+```
+
 ### Metrics
 
 - **Reported resolved**: resolved tickets divided by all audited tickets.
@@ -279,6 +302,9 @@ An explicit handled-by-bot flag takes priority. Otherwise, the tool recognizes c
 | `--resolved-status` | — | additional status to treat as resolved; repeatable |
 | `--email-match` | latest | orders linked when matching by email (default: latest) Choices: latest, all. |
 | `--repeat-scope` | customer | define repeat contacts by customer or by shared order (default: customer) Choices: customer, order. |
+| `--repeat-match` | all | count all repeat contacts or only those about the same issue Choices: all, intent. |
+| `--unknown-intent` | review | with `--repeat-match intent`, handle contacts with unknown intent Choices: review, include, ignore. |
+| `--intent-rules` | — | JSON file adding topic rules for `--repeat-match intent` |
 | `--undated` | review | handling for events without timestamps (default: review) Choices: review, flag, ignore. |
 | `--as-of` | — | audit cutoff; date-only values include the whole day (default: now) |
 | `--since` | — | include tickets created on or after this date |
@@ -334,7 +360,7 @@ Reports can contain customer email addresses and ticket subjects. Use `--redact`
 
 ## Limitations
 
-A flag indicates a sequence of events worth reviewing; it does not prove that the support agent caused the refund or that every repeat contact concerns the same issue. Pre-sale chats with no matching order appear as unmatched. Include follow-up tickets and refunds covering the full window after the tickets you want to audit.
+A flag indicates a sequence of events worth reviewing; it does not prove that the support agent caused the refund or that every repeat contact concerns the same issue. Intent matching uses offline heuristics and built-in English topics; add custom rules for other terminology or languages. Pre-sale chats with no matching order appear as unmatched. Include follow-up tickets and refunds covering the full window after the tickets you want to audit.
 
 ## Contributing
 
